@@ -25,11 +25,21 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByCorreo(String correo);
 
     // Paginación con filtros
+    @EntityGraph(attributePaths = {"rol"})
     Page<Usuario> findByRolNombre(String rolNombre, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"rol"})
     Page<Usuario> findByEstado(EstadoUsuario estado, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"rol"})
     Page<Usuario> findByRolNombreAndEstado(String rolNombre, EstadoUsuario estado, Pageable pageable);
 
     // Búsqueda por nombre o correo con paginación
+    @EntityGraph(attributePaths = {"rol"})
     Page<Usuario> findByNombresContainingIgnoreCaseOrApellidosContainingIgnoreCaseOrCorreoContainingIgnoreCase(
         String nombres, String apellidos, String correo, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"rol"})
+    Page<Usuario> findByIdOrNombresContainingIgnoreCaseOrApellidosContainingIgnoreCaseOrCorreoContainingIgnoreCase(
+        Long id, String nombres, String apellidos, String correo, Pageable pageable);
 }

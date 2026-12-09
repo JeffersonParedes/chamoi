@@ -3,6 +3,7 @@ package pe.edu.chamoi.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.edu.chamoi.annotation.Auditable;
 import pe.edu.chamoi.dto.request.RegistroRequest;
 import pe.edu.chamoi.model.Rol;
 import pe.edu.chamoi.model.Usuario;
@@ -29,6 +30,7 @@ public class AuthService {
     }
 
     @Transactional
+    @Auditable(accion = "REGISTRO_USUARIO", entidad = "Usuario", descripcion = "Registro de nuevo usuario")
     public Usuario registrar(RegistroRequest req, String ip) {
         // 1. Verificar que el correo no exista
         if (usuarioRepo.findByCorreo(req.getCorreo()).isPresent()) {
@@ -60,19 +62,7 @@ public class AuthService {
             .fechaActualizacion(LocalDateTime.now())
             .build();
 
-        Usuario guardado = usuarioRepo.save(usuario);
-
-        // 5. Registrar en auditoría
-        auditoriaService.registrar(
-            guardado.getId(),
-            "REGISTRO",
-            "Usuario",
-            guardado.getId(),
-            "Nuevo usuario registrado con rol " + rol.getNombre(),
-            ip
-        );
-
-        return guardado;
+        return usuarioRepo.save(usuario);
     }
 }
 

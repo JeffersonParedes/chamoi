@@ -6,10 +6,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import pe.edu.chamoi.dto.response.DashboardAgricultorDTO;
 import pe.edu.chamoi.model.Analisis;
+import pe.edu.chamoi.model.enums.TipoActividad;
 import pe.edu.chamoi.repository.AnalisisRepository;
 import pe.edu.chamoi.security.CustomUserDetails;
-import pe.edu.chamoi.service.PerfilService;
+import pe.edu.chamoi.service.DashboardService;
 
 import java.util.List;
 
@@ -18,11 +20,11 @@ import java.util.List;
 @PreAuthorize("hasRole('AGRICULTOR')")
 public class AgricultorDashboardController {
 
-    private final PerfilService perfilService;
+    private final DashboardService dashboardService;
     private final AnalisisRepository analisisRepository;
 
-    public AgricultorDashboardController(PerfilService perfilService, AnalisisRepository analisisRepository) {
-        this.perfilService = perfilService;
+    public AgricultorDashboardController(DashboardService dashboardService, AnalisisRepository analisisRepository) {
+        this.dashboardService = dashboardService;
         this.analisisRepository = analisisRepository;
     }
 
@@ -31,14 +33,19 @@ public class AgricultorDashboardController {
         if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails userDetails) {
             Long usuarioId = userDetails.getUsuario().getId();
             String nombre = userDetails.getNombreCompleto();
-            boolean perfilCompleto = perfilService.perfilEstaCompleto(usuarioId, "AGRICULTOR");
-            long totalAnalisis = analisisRepository.countByUsuarioId(usuarioId);
-            List<Analisis> ultimosAnalisis = analisisRepository.findTop3ByUsuarioIdOrderByFechaSolicitudDesc(usuarioId);
+
+            DashboardAgricultorDTO kpi = dashboardService.obtenerDashboardAgricultor(usuarioId);
+            List<Analisis> ultimosAnalisis = analisisRepository.findTop10ByUsuarioIdAndTipoActividadOrderByFechaSolicitudDesc(
+                    usuarioId, TipoActividad.AGRICOLA);
 
             model.addAttribute("usuarioNombre", nombre);
             model.addAttribute("usuarioRol", userDetails.getRolNombre());
-            model.addAttribute("perfilCompleto", perfilCompleto);
-            model.addAttribute("totalAnalisis", totalAnalisis);
+            model.addAttribute("kpi", kpi);
+            model.addAttribute("perfilCompleto", kpi.isPerfilCompleto());
+            model.addAttribute("totalAnalisis", kpi.getTotalAnalisis());
+            model.addAttribute("riesgoAlto", kpi.getRiesgoAlto());
+            model.addAttribute("riesgoMedio", kpi.getRiesgoMedio());
+            model.addAttribute("riesgoBajo", kpi.getRiesgoBajo());
             model.addAttribute("ultimosAnalisis", ultimosAnalisis);
         }
 

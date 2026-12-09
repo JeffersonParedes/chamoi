@@ -8,7 +8,7 @@
                 Hola <span th:text="${usuarioNombre}">Pescador</span> 👋
             </h1>
             <p style="color: var(--text-muted); margin-top: 0.35rem;">
-                Bienvenido al portal inteligente para el sector pesquero de CHAMOI.
+                Bienvenido al portal inteligente para el sector pesquero de CHAMOI. Monitorea condiciones marítimas y seguridad de zarpe.
             </p>
         </div>
 
@@ -17,7 +17,7 @@
             <span>⚠️</span>
             <div>
                 <strong>Tu perfil pesquero está incompleto.</strong>
-                Para recibir recomendaciones de zonas marítimas y alertas oceanográficas, por favor 
+                Para recibir recomendaciones de zonas marítimas y alertas oceanográficas precisas, por favor 
                 <a th:href="@{/pescador/perfil}">completa tu perfil de pescador aquí</a>.
             </div>
         </div>
@@ -25,27 +25,75 @@
         <div th:if="${perfilCompleto}" class="alert alert-success">
             <span>✅</span>
             <div>
-                <strong>¡Perfil completo!</strong> Tus zonas de actividad y embarcación están configuradas.
+                <strong>¡Perfil completo!</strong> Tus zonas de actividad y embarcación están configuradas para análisis inteligentes.
             </div>
         </div>
 
-        <!-- KPIs -->
+        <!-- 4 Tarjetas KPI -->
         <div class="kpi-grid">
             <div class="kpi-card">
                 <div class="kpi-icon pesca">⚓</div>
                 <div class="kpi-info">
                     <span class="kpi-value" th:text="${totalAnalisis}">0</span>
-                    <span class="kpi-label">Análisis Realizados</span>
+                    <span class="kpi-label">Total Análisis</span>
                 </div>
             </div>
 
             <div class="kpi-card">
-                <div class="kpi-icon" th:classappend="${perfilCompleto ? 'pesca' : 'warning'}">
-                    <span th:text="${perfilCompleto ? '✅' : '⏳'}">✅</span>
-                </div>
+                <div class="kpi-icon" style="background-color: var(--danger-bg); color: var(--danger-text);">⚠️</div>
                 <div class="kpi-info">
-                    <span class="kpi-value" style="font-size: 1.35rem;" th:text="${perfilCompleto ? 'Completo' : 'Incompleto'}">Completo</span>
-                    <span class="kpi-label">Estado del Perfil</span>
+                    <span class="kpi-value" style="color: #dc2626;" th:text="${riesgoAlto}">0</span>
+                    <span class="kpi-label">Riesgo Alto</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: var(--warning-bg); color: var(--warning-text);">⚡</div>
+                <div class="kpi-info">
+                    <span class="kpi-value" style="color: #d97706;" th:text="${riesgoMedio}">0</span>
+                    <span class="kpi-label">Riesgo Medio</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: var(--success-bg); color: var(--success-text);">🛡️</div>
+                <div class="kpi-info">
+                    <span class="kpi-value" style="color: #166534;" th:text="${riesgoBajo}">0</span>
+                    <span class="kpi-label">Riesgo Bajo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos Interactivos (Chart.js) -->
+        <div class="dashboard-charts-grid">
+            <!-- Gráfico de Evolución -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <span>🌊</span>
+                        <span>Evolución de Análisis Pesqueros</span>
+                    </div>
+                    <div class="periodo-selector">
+                        <button type="button" class="periodo-btn" data-tipo="pescador" data-periodo="7d">7 Días</button>
+                        <button type="button" class="periodo-btn active" data-tipo="pescador" data-periodo="30d">30 Días</button>
+                        <button type="button" class="periodo-btn" data-tipo="pescador" data-periodo="12m">12 Meses</button>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chartEvolucionPescador"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Distribución de Riesgos -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <span>🎯</span>
+                        <span>Distribución de Riesgos</span>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chartRiesgosPescador"></canvas>
                 </div>
             </div>
         </div>
@@ -57,6 +105,10 @@
                 <a th:href="@{/pescador/analisis/nuevo}" class="btn btn-pescador">
                     <span>➕</span>
                     <span>Solicitar Nuevo Análisis</span>
+                </a>
+                <a th:href="@{/pescador/alertas}" class="btn btn-outline">
+                    <span>🔔</span>
+                    <span>Ver Mis Alertas</span>
                 </a>
                 <a th:href="@{/pescador/historial}" class="btn btn-outline">
                     <span>📋</span>
@@ -73,30 +125,37 @@
             </div>
         </div>
 
-        <!-- Últimos 3 Análisis -->
-        <div class="table-card" th:if="${ultimosAnalisis != null && !#lists.isEmpty(ultimosAnalisis)}">
+        <!-- Últimos Análisis Realizados -->
+        <div class="table-card" th:if="${ultimosAnalisis != null}">
             <div style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);">
                 <div>
-                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">Últimos Análisis Realizados</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">Evaluaciones oceanográficas y de zarpe más recientes.</p>
+                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">Actividad Reciente</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">Últimas evaluaciones oceanográficas y de faena solicitadas.</p>
                 </div>
-                <a th:href="@{/pescador/historial}" class="btn btn-outline btn-sm">Ver Todos →</a>
+                <a th:href="@{/pescador/historial}" class="btn btn-outline btn-sm">Ver Historial Completo →</a>
             </div>
 
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
+                            <th>ID</th>
                             <th>Fecha</th>
                             <th>Especie</th>
-                            <th>Consulta</th>
+                            <th>Consulta / Resumen</th>
                             <th>Estado</th>
-                            <th>Riesgo</th>
+                            <th>Nivel Riesgo</th>
                             <th style="text-align: right;">Acción</th>
                         </tr>
                     </thead>
                     <tbody>
+                        <tr th:if="${#lists.isEmpty(ultimosAnalisis)}">
+                            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                No tienes análisis pesqueros registrados todavía. ¡Solicita tu primera evaluación desde "Solicitar Nuevo Análisis"!
+                            </td>
+                        </tr>
                         <tr th:each="a : ${ultimosAnalisis}">
+                            <td style="font-weight: 700; color: var(--text-muted);" th:text="'#' + ${a.id}">#1</td>
                             <td style="white-space: nowrap; font-size: 0.85rem;" th:text="${a.fechaSolicitud != null ? #temporals.format(a.fechaSolicitud, 'dd/MM/yyyy HH:mm') : '-'}">01/01/2026</td>
                             <td style="font-weight: 600;" th:text="${a.situacionPesquera != null && a.situacionPesquera.especie != null ? a.situacionPesquera.especie.nombre : 'General'}">Anchoveta</td>
                             <td style="font-size: 0.85rem; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" th:text="${a.resumenSolicitud}">Consulta</td>
@@ -107,10 +166,10 @@
                                 <span th:if="${a.resultadoAnalisis != null}" class="prioridad-tag"
                                       th:classappend="${a.resultadoAnalisis.nivelRiesgo != null && a.resultadoAnalisis.nivelRiesgo.name() == 'ALTO' ? 'alta' : (a.resultadoAnalisis.nivelRiesgo != null && a.resultadoAnalisis.nivelRiesgo.name() == 'MEDIO' ? 'media' : 'baja')}"
                                       th:text="${a.resultadoAnalisis.nivelRiesgo}">MEDIO</span>
-                                <span th:unless="${a.resultadoAnalisis != null}">-</span>
+                                <span th:unless="${a.resultadoAnalisis != null}" style="color: var(--text-muted);">-</span>
                             </td>
                             <td style="text-align: right;">
-                                <a th:href="@{/pescador/analisis/{id}(id=${a.id})}" class="btn btn-outline btn-sm">Ver →</a>
+                                <a th:href="@{/pescador/analisis/{id}(id=${a.id})}" class="btn btn-outline btn-sm">Ver Resultado →</a>
                             </td>
                         </tr>
                     </tbody>

@@ -2,6 +2,7 @@ package pe.edu.chamoi.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.edu.chamoi.annotation.Auditable;
 import pe.edu.chamoi.dto.request.PerfilAgricultorRequest;
 import pe.edu.chamoi.dto.request.PerfilPescadorRequest;
 import pe.edu.chamoi.model.PerfilAgricultor;
@@ -58,6 +59,7 @@ public class PerfilService {
     }
 
     @Transactional
+    @Auditable(accion = "ACTUALIZACION_PERFIL", entidad = "PerfilAgricultor", descripcion = "Actualización de perfil de agricultor")
     public PerfilAgricultor guardarPerfilAgricultor(Long usuarioId, PerfilAgricultorRequest req, String ip) {
         PerfilAgricultor perfil = obtenerOCrearPerfilAgricultor(usuarioId);
         perfil.setDepartamento(req.getDepartamento());
@@ -72,21 +74,11 @@ public class PerfilService {
         perfil.setSituacionActual(req.getSituacionActual());
         perfil.setFechaActualizacion(LocalDateTime.now());
 
-        PerfilAgricultor guardado = perfilAgricultorRepo.save(perfil);
-
-        auditoriaService.registrar(
-            usuarioId,
-            "ACTUALIZAR_PERFIL",
-            "PerfilAgricultor",
-            guardado.getId(),
-            "Perfil de agricultor actualizado en " + guardado.getDepartamento() + "/" + guardado.getProvincia(),
-            ip
-        );
-
-        return guardado;
+        return perfilAgricultorRepo.save(perfil);
     }
 
     @Transactional
+    @Auditable(accion = "ACTUALIZACION_PERFIL", entidad = "PerfilPescador", descripcion = "Actualización de perfil de pescador")
     public PerfilPescador guardarPerfilPescador(Long usuarioId, PerfilPescadorRequest req, String ip) {
         PerfilPescador perfil = obtenerOCrearPerfilPescador(usuarioId);
         perfil.setDepartamento(req.getDepartamento());
@@ -97,18 +89,7 @@ public class PerfilService {
         perfil.setSituacionActual(req.getSituacionActual());
         perfil.setFechaActualizacion(LocalDateTime.now());
 
-        PerfilPescador guardado = perfilPescadorRepo.save(perfil);
-
-        auditoriaService.registrar(
-            usuarioId,
-            "ACTUALIZAR_PERFIL",
-            "PerfilPescador",
-            guardado.getId(),
-            "Perfil de pescador actualizado en " + guardado.getDepartamento() + "/" + guardado.getProvincia(),
-            ip
-        );
-
-        return guardado;
+        return perfilPescadorRepo.save(perfil);
     }
 
     @Transactional(readOnly = true)

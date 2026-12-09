@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface MensajeChatRepository extends JpaRepository<MensajeChat, Long> {
     List<MensajeChat> findByUsuarioIdOrderByFechaEnvioAsc(Long usuarioId);
+    List<MensajeChat> findTop20ByUsuarioIdOrderByFechaEnvioDesc(Long usuarioId);
+    long countByUsuarioId(Long usuarioId);
 }

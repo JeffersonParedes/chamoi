@@ -3,22 +3,46 @@
       th:replace="~{layout/base :: layout('Detalle de Usuario', 'usuarios', ~{::content})}">
 <body>
     <div th:fragment="content">
-        <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">Información del Usuario</h1>
-                <p style="color: var(--text-muted); margin-top: 0.25rem;">
-                    Ficha completa de datos personales y perfil de actividad sectorial.
-                </p>
-            </div>
-            <a th:href="@{/admin/usuarios}" class="btn btn-outline">← Volver a la lista</a>
+        <!-- Notificación de éxito -->
+        <div th:if="${mensajeExito != null}" class="alert alert-success" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; padding: 1rem 1.25rem; border-radius: var(--radius-sm); background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;">
+            <span>✅</span>
+            <span th:text="${mensajeExito}">Operación exitosa.</span>
         </div>
 
-        <!-- Tarjeta de Información Básica -->
+        <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.6rem;">
+                    <span>👤</span>
+                    <span>Información y Trazabilidad del Usuario</span>
+                </h1>
+                <p style="color: var(--text-muted); margin-top: 0.25rem;">
+                    Ficha detallada con datos de cuenta, perfil sectorial, estadísticas operativas y registro histórico.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a th:href="@{/admin/usuarios}" class="btn btn-outline">← Volver a la lista</a>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Información Básica y Gestión de Estado -->
         <div class="detail-card" style="margin-bottom: 2rem;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
-                <span>👤</span>
-                <span>Datos de Cuenta</span>
-            </h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>🛡️</span>
+                    <span>Datos de Cuenta y Seguridad</span>
+                </h3>
+
+                <!-- Acción de Activación / Desactivación -->
+                <form th:action="@{/admin/usuarios/{id}/estado(id=${usuario.id})}" method="post" 
+                      onsubmit="return confirm('¿Está seguro de cambiar el estado de este usuario en el sistema?');">
+                    <input type="hidden" name="origen" value="detalle">
+                    <button type="submit" 
+                            th:class="${usuario.estado != null && usuario.estado.name() == 'ACTIVO' ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}"
+                            th:style="${usuario.estado != null && usuario.estado.name() == 'ACTIVO' ? 'color: #dc2626; border-color: #dc2626;' : ''}">
+                        <span th:text="${usuario.estado != null && usuario.estado.name() == 'ACTIVO' ? '🚫 Desactivar Usuario' : '✅ Activar Usuario'}">Cambiar Estado</span>
+                    </button>
+                </form>
+            </div>
 
             <div class="detail-row">
                 <span class="detail-label">ID de Usuario:</span>
@@ -37,7 +61,7 @@
                 <span class="detail-value" th:text="${usuario.telefono != null && !usuario.telefono.isBlank() ? usuario.telefono : 'No registrado'}">999888777</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Rol:</span>
+                <span class="detail-label">Rol Asignado:</span>
                 <span class="detail-value">
                     <span class="role"
                           th:classappend="${usuario.rol != null && usuario.rol.nombre == 'ADMIN' ? 'role-badge-admin' : (usuario.rol != null && usuario.rol.nombre == 'PESCADOR' ? 'role-badge-pescador' : 'role-badge-agricultor')}"
@@ -45,7 +69,7 @@
                 </span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Estado:</span>
+                <span class="detail-label">Estado de Acceso:</span>
                 <span class="detail-value">
                     <span class="badge" 
                           th:classappend="${usuario.estado != null && usuario.estado.name() == 'ACTIVO' ? 'badge-activo' : 'badge-inactivo'}"
@@ -66,7 +90,7 @@
         <div th:if="${perfilAgricultor != null}" class="detail-card" style="margin-bottom: 2rem;">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--color-agricultor); display: flex; align-items: center; gap: 0.5rem;">
                 <span>🌱</span>
-                <span>Perfil de Agricultor</span>
+                <span>Perfil Productivo Agrícola</span>
             </h3>
 
             <div class="detail-row">
@@ -90,7 +114,7 @@
                 <span class="detail-value" th:text="${perfilAgricultor.areaTerreno != null ? (perfilAgricultor.areaTerreno + ' ' + (perfilAgricultor.unidadArea != null ? perfilAgricultor.unidadArea : 'ha')) : 'No registrado'}">5.00 ha</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Tipo de Terreno / Suelo:</span>
+                <span class="detail-label">Tipo de Suelo / Terreno:</span>
                 <span class="detail-value" th:text="${perfilAgricultor.tipoTerreno != null && !perfilAgricultor.tipoTerreno.isBlank() ? perfilAgricultor.tipoTerreno : 'No registrado'}">Franco-arenoso</span>
             </div>
             <div class="detail-row">
@@ -98,11 +122,11 @@
                 <span class="detail-value" th:text="${perfilAgricultor.sistemaRiego != null && !perfilAgricultor.sistemaRiego.isBlank() ? perfilAgricultor.sistemaRiego : 'No registrado'}">Goteo</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Objetivo Agrícola:</span>
+                <span class="detail-label">Objetivo de Producción:</span>
                 <span class="detail-value" th:text="${perfilAgricultor.objetivo != null && !perfilAgricultor.objetivo.isBlank() ? perfilAgricultor.objetivo : 'No registrado'}">Optimizar cosecha</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Situación Actual:</span>
+                <span class="detail-label">Situación Operativa Actual:</span>
                 <span class="detail-value" style="line-height: 1.6;" th:text="${perfilAgricultor.situacionActual != null && !perfilAgricultor.situacionActual.isBlank() ? perfilAgricultor.situacionActual : 'Sin observaciones'}">Cultivando</span>
             </div>
         </div>
@@ -111,7 +135,7 @@
         <div th:if="${perfilPescador != null}" class="detail-card" style="margin-bottom: 2rem;">
             <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--color-pescador); display: flex; align-items: center; gap: 0.5rem;">
                 <span>🎣</span>
-                <span>Perfil de Pescador</span>
+                <span>Perfil Productivo Pesquero</span>
             </h3>
 
             <div class="detail-row">
@@ -120,10 +144,10 @@
             </div>
             <div class="detail-row">
                 <span class="detail-label">Provincia / Puerto Base:</span>
-                <span class="detail-value" th:text="${perfilPescador.provincia != null && !perfilPescador.provincia.isBlank() ? perfilPescador.provincia : 'No registrado'}">Santa</span>
+                <span class="detail-value" th:text="${perfilPescador.provincia != null && !perfilPescador.provincia.isBlank() ? perfilPescador.provincia : 'No registrado'}">Santa / Chimbote</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Zona de Actividad:</span>
+                <span class="detail-label">Zona de Actividad Pesquera:</span>
                 <span class="detail-value" th:text="${perfilPescador.zonaActividad != null && !perfilPescador.zonaActividad.isBlank() ? perfilPescador.zonaActividad : 'No registrado'}">Bahía Samanco</span>
             </div>
             <div class="detail-row">
@@ -135,8 +159,130 @@
                 <span class="detail-value" th:text="${perfilPescador.embarcacion != null && !perfilPescador.embarcacion.isBlank() ? perfilPescador.embarcacion : 'No registrado'}">Don Lucho II</span>
             </div>
             <div class="detail-row">
-                <span class="detail-label">Situación Actual:</span>
+                <span class="detail-label">Situación Operativa Actual:</span>
                 <span class="detail-value" style="line-height: 1.6;" th:text="${perfilPescador.situacionActual != null && !perfilPescador.situacionActual.isBlank() ? perfilPescador.situacionActual : 'Sin observaciones'}">En faena</span>
+            </div>
+        </div>
+
+        <!-- Resumen de Actividad Sectorial -->
+        <div class="kpi-grid" style="margin-bottom: 2rem;" th:if="${totalAnalisisUsuario != null}">
+            <div class="kpi-card">
+                <div class="kpi-icon primary">📊</div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${totalAnalisisUsuario}">0</span>
+                    <span class="kpi-label">Análisis Realizados</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: var(--success-bg); color: var(--success-text);">🟢</div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${riesgoBajoUsuario}">0</span>
+                    <span class="kpi-label">Riesgo Bajo</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: #fef3c7; color: #d97706;">🟡</div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${riesgoMedioUsuario}">0</span>
+                    <span class="kpi-label">Riesgo Medio</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background-color: #fee2e2; color: #dc2626;">🔴</div>
+                <div class="kpi-info">
+                    <span class="kpi-value" th:text="${riesgoAltoUsuario}">0</span>
+                    <span class="kpi-label">Riesgo Alto</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla: Últimos Análisis del Usuario -->
+        <div class="table-card" style="margin-bottom: 2rem;" th:if="${analisisRecientes != null}">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 0;">
+                    🌾 Últimos Análisis Solicitados
+                </h3>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Actividad</th>
+                            <th>Consulta / Resumen</th>
+                            <th>Estado</th>
+                            <th>Riesgo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(analisisRecientes)}">
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                El usuario no cuenta con análisis registrados aún.
+                            </td>
+                        </tr>
+                        <tr th:each="an : ${analisisRecientes}">
+                            <td th:text="${an.id}">1</td>
+                            <td style="white-space: nowrap; font-size: 0.85rem;" 
+                                th:text="${an.fechaSolicitud != null ? #temporals.format(an.fechaSolicitud, 'dd/MM/yyyy HH:mm') : '-'}">01/01/2026</td>
+                            <td th:text="${an.tipoActividad}">AGRICOLA</td>
+                            <td style="font-size: 0.85rem; max-width: 300px; word-break: break-word;" 
+                                th:text="${an.resumenSolicitud}">Consulta de análisis</td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${an.estado != null && an.estado.name() == 'COMPLETADO' ? 'badge-activo' : ''}"
+                                      th:text="${an.estado}">COMPLETADO</span>
+                            </td>
+                            <td>
+                                <span th:if="${an.resultadoAnalisis != null}" 
+                                      class="badge" 
+                                      th:classappend="${an.resultadoAnalisis.nivelRiesgo != null && an.resultadoAnalisis.nivelRiesgo.name() == 'ALTO' ? 'badge-inactivo' : (an.resultadoAnalisis.nivelRiesgo != null && an.resultadoAnalisis.nivelRiesgo.name() == 'BAJO' ? 'badge-activo' : '')}"
+                                      th:text="${an.resultadoAnalisis.nivelRiesgo}">MEDIO</span>
+                                <span th:if="${an.resultadoAnalisis == null}" style="color: var(--text-muted);">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabla: Historial de Auditoría de este Usuario -->
+        <div class="table-card" th:if="${auditoriasRecientes != null}">
+            <div style="padding: 1.25rem; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 0;">
+                    🛡️ Historial de Trazabilidad Reciente
+                </h3>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                            <th>Entidad</th>
+                            <th>Descripción</th>
+                            <th>Dirección IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(auditoriasRecientes)}">
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                No hay registros de auditoría asociados directamente a este usuario.
+                            </td>
+                        </tr>
+                        <tr th:each="aud : ${auditoriasRecientes}">
+                            <td style="white-space: nowrap; font-size: 0.85rem;" 
+                                th:text="${aud.fechaEvento != null ? #temporals.format(aud.fechaEvento, 'dd/MM/yyyy HH:mm:ss') : '-'}">01/01/2026</td>
+                            <td>
+                                <span class="badge" style="background-color: var(--color-admin-light); color: var(--color-admin);" 
+                                      th:text="${aud.accion}">REGISTRO</span>
+                            </td>
+                            <td th:text="${aud.entidad}">Usuario</td>
+                            <td style="font-size: 0.85rem; max-width: 350px; word-break: break-word;" th:text="${aud.descripcion}">Descripción</td>
+                            <td style="font-family: monospace; font-size: 0.8rem;" th:text="${aud.direccionIp}">127.0.0.1</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

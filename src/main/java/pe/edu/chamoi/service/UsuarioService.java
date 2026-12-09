@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.edu.chamoi.annotation.Auditable;
 import pe.edu.chamoi.model.Usuario;
 import pe.edu.chamoi.model.enums.EstadoUsuario;
 import pe.edu.chamoi.repository.UsuarioRepository;
@@ -48,11 +49,22 @@ public class UsuarioService {
         
         Pageable pageable = PageRequest.of(pagina, tamaño, Sort.by("fechaRegistro").descending());
         
-        // Si hay búsqueda por nombre/correo
+        // Si hay búsqueda por nombre/correo/ID
         if (busqueda != null && !busqueda.trim().isEmpty()) {
             String termino = busqueda.trim();
-            return usuarioRepo.findByNombresContainingIgnoreCaseOrApellidosContainingIgnoreCaseOrCorreoContainingIgnoreCase(
-                termino, termino, termino, pageable);
+            Long idBuscado = null;
+            try {
+                idBuscado = Long.parseLong(termino);
+            } catch (NumberFormatException ignored) {
+            }
+
+            if (idBuscado != null) {
+                return usuarioRepo.findByIdOrNombresContainingIgnoreCaseOrApellidosContainingIgnoreCaseOrCorreoContainingIgnoreCase(
+                    idBuscado, termino, termino, termino, pageable);
+            } else {
+                return usuarioRepo.findByNombresContainingIgnoreCaseOrApellidosContainingIgnoreCaseOrCorreoContainingIgnoreCase(
+                    termino, termino, termino, pageable);
+            }
         }
         
         // Filtros por rol/estado
@@ -94,6 +106,7 @@ public class UsuarioService {
     }
 
     @Transactional
+    @Auditable(accion = "CAMBIO_ESTADO_USUARIO", entidad = "Usuario", descripcion = "Cambio de estado activo/inactivo de usuario")
     public Usuario cambiarEstado(Long id) {
         Usuario u = buscarPorId(id);
         u.setEstado(u.getEstado() == EstadoUsuario.ACTIVO 

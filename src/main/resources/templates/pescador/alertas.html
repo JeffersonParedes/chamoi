@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Mis Alertas Pesqueras', 'alertas', ~{::content})}">
+<body>
+    <div th:fragment="content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                Centro de Alertas Pesqueras 🔔
+            </h1>
+            <p style="color: var(--text-muted); margin-top: 0.35rem;">
+                Notificaciones automáticas ante detecciones de riesgo alto oceanográfico, oleajes anómalos y advertencias de zarpe.
+            </p>
+        </div>
+
+        <!-- Mensajes Flash -->
+        <div th:if="${mensajeExito}" class="alert alert-success" style="margin-bottom: 1.5rem;">
+            <span>✅</span>
+            <div th:text="${mensajeExito}">Operación exitosa.</div>
+        </div>
+        <div th:if="${mensajeError}" class="alert alert-danger" style="margin-bottom: 1.5rem;">
+            <span>⚠️</span>
+            <div th:text="${mensajeError}">Ocurrió un error.</div>
+        </div>
+
+        <!-- Resumen de pendientes -->
+        <div th:if="${totalAlertasNoLeidas != null && totalAlertasNoLeidas > 0}" class="alert alert-warning" style="margin-bottom: 2rem;">
+            <span>⚠️</span>
+            <div>
+                Tienes <strong th:text="${totalAlertasNoLeidas}">1</strong> alerta(s) de seguridad marítima pendiente(s) de revisión. Te recomendamos consultar las directivas oceanográficas antes del zarpe.
+            </div>
+        </div>
+
+        <!-- Listado de Alertas -->
+        <div class="alertas-list">
+            <div th:if="${#lists.isEmpty(alertas)}" class="detail-card" style="text-align: center; padding: 3rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">⚓</div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">No tienes alertas</h3>
+                <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto;">
+                    Actualmente no se han emitido alertas para tus faenas de pesca. Cuando el motor identifique condiciones marítimas críticas en tus análisis, aparecerán aquí de inmediato.
+                </p>
+                <div style="margin-top: 1.5rem;">
+                    <a th:href="@{/pescador/inicio}" class="btn btn-outline">Volver al Panel</a>
+                </div>
+            </div>
+
+            <div th:each="a : ${alertas}" class="alerta-item" th:classappend="${!a.leida} ? 'alerta-no-leida' : ''">
+                <div class="alerta-icon-wrap">
+                    <span th:if="${a.tipo == 'MAREA'}">🌊</span>
+                    <span th:if="${a.tipo == 'CLIMA'}">⛅</span>
+                    <span th:if="${a.tipo == 'MERCADO'}">📈</span>
+                    <span th:if="${a.tipo != 'MAREA' && a.tipo != 'CLIMA' && a.tipo != 'MERCADO'}">🔔</span>
+                </div>
+
+                <div class="alerta-content">
+                    <div class="alerta-meta">
+                        <span class="alerta-titulo" th:text="${a.titulo}">Riesgo Alto Detectado en Análisis Pesquero</span>
+                        <span class="alerta-fecha" th:text="${a.fechaEvento != null ? #temporals.format(a.fechaEvento, 'dd/MM/yyyy HH:mm') : '-'}">01/01/2026 10:00</span>
+                        
+                        <!-- Badges de Tipo y Nivel -->
+                        <span th:if="${a.nivel == 'CRITICO'}" class="badge-nivel-critico">CRÍTICO</span>
+                        <span th:if="${a.nivel == 'ADVERTENCIA'}" class="badge-nivel-advertencia">ADVERTENCIA</span>
+                        <span th:if="${a.nivel == 'INFO'}" class="badge-nivel-info">INFO</span>
+
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;" th:text="${a.tipo}">MAREA</span>
+                    </div>
+
+                    <div class="alerta-mensaje" th:text="${a.mensaje}">
+                        Tu último análisis pesquero ha identificado condiciones de riesgo alto. Consulta el resultado y las recomendaciones correspondientes.
+                    </div>
+
+                    <div class="alerta-actions">
+                        <!-- Botón para marcar como leída -->
+                        <form th:if="${!a.leida}" th:action="@{/pescador/alertas/{id}/leer(id=${a.id})}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-outline btn-sm">
+                                <span>✓</span>
+                                <span>Marcar como leída</span>
+                            </button>
+                        </form>
+                        <span th:if="${a.leida}" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
+                            ✓ Leída
+                        </span>
+
+                        <!-- Enlace al análisis relacionado si existe -->
+                        <a th:if="${a.analisisId != null}" th:href="@{/pescador/analisis/{id}(id=${a.analisisId})}" class="btn btn-pescador btn-sm">
+                            <span>📋</span>
+                            <span>Ver Análisis Relacionado →</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

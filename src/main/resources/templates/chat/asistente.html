@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout('Asistente Inteligente CHAMOI', 'chat', ~{::section})}">
+<head>
+    <title>Asistente Inteligente CHAMOI</title>
+</head>
+<body>
+<section class="asistente-page-container">
+
+    <div class="asistente-grid">
+        <!-- Sidebar lateral de información y ayuda -->
+        <aside class="asistente-sidebar-panel card">
+            <div class="asistente-info-header">
+                <div class="asistente-big-icon">🤖</div>
+                <div>
+                    <h3 class="card-title">Asistente CHAMOI</h3>
+                    <div class="asistente-ai-badge">
+                        <span class="status-pulse-dot"></span>
+                        <span>Google Gemini IA</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="asistente-desc-text">
+                Tu asesor técnico en línea para agricultura y pesca peruana. Este asistente tiene visibilidad de tus registros y análisis para brindarte respuestas aterrizadas y útiles.
+            </p>
+
+            <div class="asistente-tips-box">
+                <h4>💡 Preguntas recomendadas</h4>
+                <div id="asistente-page-chips" class="asistente-page-chips">
+                    <!-- Populated dynamically based on role -->
+                </div>
+            </div>
+
+            <div class="asistente-meta-box">
+                <h4>🛡️ Buenas prácticas</h4>
+                <ul class="asistente-bullet-list">
+                    <li>Sé específico indicando cultivo o especie marina.</li>
+                    <li>Menciona síntomas de plagas o anomalías climáticas.</li>
+                    <li>Pregunta por recomendaciones de tus análisis anteriores.</li>
+                </ul>
+            </div>
+
+            <div class="asistente-actions-box">
+                <button type="button" id="btn-limpiar-chat" class="btn btn-outline-danger btn-sm w-100">
+                    🗑️ Reiniciar conversación
+                </button>
+            </div>
+        </aside>
+
+        <!-- Panel central de chat conversacional -->
+        <div class="asistente-chat-panel card">
+            <div class="asistente-chat-header">
+                <div class="header-left">
+                    <span class="chat-status-indicator active"></span>
+                    <div>
+                        <strong class="chat-agent-name">Canal de Consulta Inteligente</strong>
+                        <div class="chat-agent-sub">Respuestas generadas por Gemini con base en tus datos en CHAMOI</div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <span class="badge badge-success" th:if="${tipoUsuario == 'AGRICULTOR'}">🌾 Sector Agrícola</span>
+                    <span class="badge badge-info" th:if="${tipoUsuario == 'PESCADOR'}">⚓ Sector Pesquero</span>
+                </div>
+            </div>
+
+            <!-- Messages area -->
+            <div id="asistente-full-messages" class="asistente-messages-scroll"
+                 th:data-rol="${tipoUsuario}">
+                <!-- Welcome bubble -->
+                <div class="chat-bubble chat-bubble-assistant">
+                    <div class="chat-bubble-sender">
+                        <span>🌱🐟</span> CHAMOI
+                    </div>
+                    <div class="chat-bubble-content">
+                        ¡Bienvenido a tu <strong>Asistente Conversacional Inteligente</strong>! Puedes consultarme sobre manejo agronómico, plagas, riego, especies marinas, zonas de pesca, o pedirme que analice a profundidad los resultados de tus análisis registrados. ¿Qué deseas consultar hoy?
+                    </div>
+                    <div class="chat-bubble-time">Inicio de sesión</div>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div id="asistente-full-typing" class="chat-typing-container chamoi-chat-hidden">
+                <div class="chat-typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="chat-typing-text">CHAMOI está analizando tu consulta...</span>
+            </div>
+
+            <!-- Input area -->
+            <div class="asistente-chat-footer">
+                <form id="asistente-full-form" class="chat-full-form" onsubmit="return false;">
+                    <textarea id="asistente-full-input" class="chat-full-textarea"
+                              placeholder="Escribe tu consulta para el asistente CHAMOI... (Enter para enviar, Shift+Enter para salto de línea)"
+                              rows="2" maxlength="2000"></textarea>
+                    <button id="asistente-full-send-btn" class="btn btn-primary chat-full-send-btn" type="submit">
+                        <span>Enviar</span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

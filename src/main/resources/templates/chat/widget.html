@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+    <!-- Floating Chat Widget Fragment -->
+    <div th:fragment="widget" id="chamoi-chat-widget" class="chamoi-chat-widget"
+         th:data-rol="${#authorization.expression('hasRole(''AGRICULTOR'')') ? 'AGRICULTOR' : (#authorization.expression('hasRole(''PESCADOR'')') ? 'PESCADOR' : 'ADMIN')}"
+         th:data-full-url="${#authorization.expression('hasRole(''AGRICULTOR'')') ? '/agricultor/chat' : (#authorization.expression('hasRole(''PESCADOR'')') ? '/pescador/chat' : '#')}">
+
+        <!-- Floating Action Button -->
+        <button id="chamoi-chat-toggle-btn" class="chamoi-chat-toggle-btn" type="button" title="Abrir Asistente Inteligente CHAMOI" aria-label="Abrir asistente">
+            <span class="chat-btn-icon">🤖</span>
+            <span class="chat-btn-label">Asistente IA</span>
+            <span class="chat-online-badge"></span>
+        </button>
+
+        <!-- Chat Floating Drawer / Window -->
+        <div id="chamoi-chat-drawer" class="chamoi-chat-drawer chamoi-chat-hidden" role="dialog" aria-modal="false" aria-label="Asistente Conversacional CHAMOI">
+            <!-- Header -->
+            <div class="chat-drawer-header">
+                <div class="chat-drawer-info">
+                    <div class="chat-avatar-container">
+                        <span class="chat-avatar">🌱🐟</span>
+                        <span class="chat-status-dot" title="En línea"></span>
+                    </div>
+                    <div>
+                        <div class="chat-header-title">
+                            <strong>CHAMOI IA</strong>
+                            <span class="chat-model-badge">Gemini 2.5</span>
+                        </div>
+                        <div class="chat-header-subtitle">Asistente agro-pesquero inteligente</div>
+                    </div>
+                </div>
+                <div class="chat-drawer-actions">
+                    <a th:href="${#authorization.expression('hasRole(''AGRICULTOR'')') ? '/agricultor/chat' : (#authorization.expression('hasRole(''PESCADOR'')') ? '/pescador/chat' : '#')}"
+                       class="chat-action-btn" title="Pantalla completa" aria-label="Pantalla completa">
+                        <span>⛶</span>
+                    </a>
+                    <button id="chamoi-chat-minimize-btn" class="chat-action-btn" type="button" title="Minimizar chat" aria-label="Minimizar">
+                        <span>✕</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Suggestion Chips Container -->
+            <div class="chat-chips-wrapper">
+                <div class="chat-chips-label">Consultas rápidas:</div>
+                <div id="chamoi-chat-chips" class="chat-chips-list">
+                    <!-- Populated dynamically by chat.js based on role -->
+                </div>
+            </div>
+
+            <!-- Messages Viewport -->
+            <div id="chamoi-chat-messages" class="chat-messages-container">
+                <!-- Welcome Message -->
+                <div class="chat-bubble chat-bubble-assistant">
+                    <div class="chat-bubble-sender">
+                        <span>🌱🐟</span> CHAMOI
+                    </div>
+                    <div class="chat-bubble-content">
+                        ¡Hola! Soy tu <strong>asistente conversacional inteligente CHAMOI</strong>. Estoy conectado con Google Gemini y conozco tu perfil y tus análisis para orientarte en tus labores del campo o de pesca. ¿En qué puedo ayudarte hoy?
+                    </div>
+                    <div class="chat-bubble-time">Ahora</div>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div id="chamoi-chat-typing" class="chat-typing-container chamoi-chat-hidden">
+                <div class="chat-typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="chat-typing-text">CHAMOI está redactando...</span>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-drawer-footer">
+                <form id="chamoi-chat-form" class="chat-input-form" onsubmit="return false;">
+                    <textarea id="chamoi-chat-input" class="chat-input-textarea"
+                              placeholder="Escribe tu consulta aquí... (Enter para enviar)"
+                              rows="1" maxlength="2000"></textarea>
+                    <button id="chamoi-chat-send-btn" class="chat-send-btn" type="submit" title="Enviar mensaje">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </form>
+                <div class="chat-footer-hint">
+                    Presiona <kbd>Enter</kbd> para enviar • <kbd>Shift + Enter</kbd> para nueva línea
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -2,6 +2,7 @@ package pe.edu.chamoi.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.edu.chamoi.annotation.Auditable;
 import pe.edu.chamoi.dto.request.AnalisisRequest;
 import pe.edu.chamoi.model.*;
 import pe.edu.chamoi.model.enums.*;
@@ -27,6 +28,7 @@ public class AnalisisService {
     private final UsuarioRepository usuarioRepo;
     private final MotorReglasService motorReglas;
     private final AuditoriaService auditoriaService;
+    private final AlertaService alertaService;
 
     public AnalisisService(AnalisisRepository analisisRepo,
                            ResultadoAnalisisRepository resultadoRepo,
@@ -37,7 +39,8 @@ public class AnalisisService {
                            EspecieRepository especieRepo,
                            UsuarioRepository usuarioRepo,
                            MotorReglasService motorReglas,
-                           AuditoriaService auditoriaService) {
+                           AuditoriaService auditoriaService,
+                           AlertaService alertaService) {
         this.analisisRepo = analisisRepo;
         this.resultadoRepo = resultadoRepo;
         this.recomendacionRepo = recomendacionRepo;
@@ -48,10 +51,12 @@ public class AnalisisService {
         this.usuarioRepo = usuarioRepo;
         this.motorReglas = motorReglas;
         this.auditoriaService = auditoriaService;
+        this.alertaService = alertaService;
     }
 
     // ============ AGRICULTOR ============
 
+    @Auditable(accion = "SOLICITUD_ANALISIS", entidad = "Analisis", descripcion = "Solicitud de análisis agrícola")
     public Analisis solicitarAnalisisAgricola(Long usuarioId, AnalisisRequest req, String ip) {
         Usuario u = usuarioRepo.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + usuarioId));
@@ -85,15 +90,12 @@ public class AnalisisService {
         // 3. Procesar síncronamente
         procesarAnalisis(a.getId());
         
-        // 4. Auditoría
-        auditoriaService.registrar(usuarioId, "SOLICITAR_ANALISIS", "Analisis", 
-            a.getId(), "Análisis agrícola solicitado: " + req.getPregunta(), ip);
-        
         return a;
     }
 
     // ============ PESCADOR ============
 
+    @Auditable(accion = "SOLICITUD_ANALISIS", entidad = "Analisis", descripcion = "Solicitud de análisis pesquero")
     public Analisis solicitarAnalisisPesquero(Long usuarioId, AnalisisRequest req, String ip) {
         Usuario u = usuarioRepo.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + usuarioId));
@@ -123,9 +125,6 @@ public class AnalisisService {
         a = analisisRepo.save(a);
         
         procesarAnalisis(a.getId());
-        
-        auditoriaService.registrar(usuarioId, "SOLICITAR_ANALISIS", "Analisis", 
-            a.getId(), "Análisis pesquero solicitado: " + req.getPregunta(), ip);
         
         return a;
     }
@@ -171,14 +170,46 @@ public class AnalisisService {
             generarRecomendaciones(res, reglasAplicadas, a);
             
             // 7. Marcar completado
+            a.setResultadoAnalisis(res);
             a.setEstado(EstadoAnalisis.COMPLETADO);
             a.setFechaFinalizacion(LocalDateTime.now());
             analisisRepo.save(a);
+
+            // Registro en auditoría de finalización exitosa
+            auditoriaService.registrar(
+                a.getUsuario() != null ? a.getUsuario().getId() : null,
+                "FINALIZACION_ANALISIS",
+                "Analisis",
+                a.getId(),
+                "Análisis " + a.getTipoActividad() + " completado exitosamente con nivel de riesgo " + riesgo,
+                "127.0.0.1"
+            );
+
+            // 8. FASE 6: Generación automática de alerta si el riesgo es ALTO
+            if (riesgo == NivelRiesgo.ALTO) {
+                try {
+                    alertaService.generarAlertaRiesgoAlto(a);
+                } catch (Exception ex) {
+                    org.slf4j.LoggerFactory.getLogger(AnalisisService.class)
+                            .error("Error al generar alerta automática para análisis ID {}: {}", a.getId(), ex.getMessage());
+                }
+            }
             
         } catch (Exception e) {
             a.setEstado(EstadoAnalisis.ERROR);
             a.setMensajeError(e.getMessage());
             analisisRepo.save(a);
+
+            // Registro en auditoría de fallo de análisis
+            auditoriaService.registrar(
+                a.getUsuario() != null ? a.getUsuario().getId() : null,
+                "FALLO_ANALISIS",
+                "Analisis",
+                a.getId(),
+                "Error al procesar análisis: " + e.getMessage(),
+                "127.0.0.1"
+            );
+
             throw new RuntimeException("Error al procesar análisis: " + e.getMessage(), e);
         }
     }
@@ -271,6 +302,14 @@ public class AnalisisService {
             rec.setOrigen(OrigenRecomendacion.REGLA);
             rec.setFechaGeneracion(LocalDateTime.now());
             recomendacionRepo.save(rec);
+            auditoriaService.registrar(
+                a.getUsuario() != null ? a.getUsuario().getId() : null,
+                "GENERACION_RECOMENDACIONES",
+                "Recomendacion",
+                res.getId(),
+                "Recomendación estándar generada para análisis ID " + a.getId(),
+                "127.0.0.1"
+            );
             return;
         }
         
@@ -292,6 +331,15 @@ public class AnalisisService {
             rec.setFechaGeneracion(LocalDateTime.now());
             recomendacionRepo.save(rec);
         }
+
+        auditoriaService.registrar(
+            a.getUsuario() != null ? a.getUsuario().getId() : null,
+            "GENERACION_RECOMENDACIONES",
+            "Recomendacion",
+            res.getId(),
+            "Se generaron " + reglas.size() + " recomendaciones basadas en reglas para análisis ID " + a.getId(),
+            "127.0.0.1"
+        );
     }
 
     private String escape(String s) {

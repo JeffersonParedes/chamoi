@@ -4,30 +4,30 @@
     <aside class="app-sidebar" th:fragment="sidebar(activeNav)">
         <div class="sidebar-header">
             <a th:href="@{/}" class="sidebar-logo">
-                <span>🌱🐟</span>
+                    <i class="bi bi-leaf-fill" aria-hidden="true"></i>
                 <span>CHAMOI</span>
             </a>
         </div>
 
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" id="primary-navigation" aria-label="Navegación principal">
             <!-- ADMIN MENU -->
             <th:block sec:authorize="hasRole('ADMIN')">
                 <a th:href="@{/admin/inicio}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'inicio'} ? 'active active-admin' : ''">
-                    <span>📊</span>
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
                     <span>Inicio</span>
                 </a>
                 <a th:href="@{/admin/usuarios}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'usuarios'} ? 'active active-admin' : ''">
-                    <span>👥</span>
+                    <i class="bi bi-people-fill" aria-hidden="true"></i>
                     <span>Usuarios</span>
                 </a>
                 <a th:href="@{/admin/auditoria}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'auditoria'} ? 'active active-admin' : ''">
-                    <span>🛡️</span>
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
                     <span>Auditoría</span>
                 </a>
             </th:block>
@@ -37,32 +37,45 @@
                 <a th:href="@{/agricultor/inicio}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'inicio'} ? 'active' : ''">
-                    <span>🌾</span>
+                    <i class="bi bi-house-door-fill" aria-hidden="true"></i>
                     <span>Inicio</span>
+                </a>
+                <a th:href="@{/agricultor/alertas}" 
+                   class="nav-link" 
+                   th:classappend="${activeNav == 'alertas'} ? 'active' : ''">
+                    <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                    <span>Alertas</span>
+                    <span class="badge-alerta" th:if="${totalAlertasNoLeidas != null && totalAlertasNoLeidas > 0}" th:text="${totalAlertasNoLeidas}">0</span>
                 </a>
                 <a th:href="@{/agricultor/perfil}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'perfil'} ? 'active' : ''">
-                    <span>👤</span>
+                    <i class="bi bi-person-fill" aria-hidden="true"></i>
                     <span>Mi Perfil</span>
                 </a>
                 <a th:href="@{/agricultor/cultivos}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'cultivos'} ? 'active' : ''">
-                    <span>🌽</span>
+                    <i class="bi bi-flower1" aria-hidden="true"></i>
                     <span>Cultivos</span>
                 </a>
                 <a th:href="@{/agricultor/analisis/nuevo}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'analisis-nuevo'} ? 'active' : ''">
-                    <span>➕</span>
+                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
                     <span>Nuevo Análisis</span>
                 </a>
                 <a th:href="@{/agricultor/historial}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'historial'} ? 'active' : ''">
-                    <span>📋</span>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
                     <span>Historial</span>
+                </a>
+                <a th:href="@{/agricultor/chat}" 
+                   class="nav-link" 
+                   th:classappend="${activeNav == 'chat'} ? 'active' : ''">
+                    <i class="bi bi-robot" aria-hidden="true"></i>
+                    <span>Asistente IA</span>
                 </a>
             </th:block>
 
@@ -71,32 +84,45 @@
                 <a th:href="@{/pescador/inicio}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'inicio'} ? 'active active-pescador' : ''">
-                    <span>⚓</span>
+                    <i class="bi bi-compass-fill" aria-hidden="true"></i>
                     <span>Inicio</span>
+                </a>
+                <a th:href="@{/pescador/alertas}" 
+                   class="nav-link" 
+                   th:classappend="${activeNav == 'alertas'} ? 'active active-pescador' : ''">
+                    <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                    <span>Alertas</span>
+                    <span class="badge-alerta" th:if="${totalAlertasNoLeidas != null && totalAlertasNoLeidas > 0}" th:text="${totalAlertasNoLeidas}">0</span>
                 </a>
                 <a th:href="@{/pescador/perfil}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'perfil'} ? 'active active-pescador' : ''">
-                    <span>👤</span>
+                    <i class="bi bi-person-fill" aria-hidden="true"></i>
                     <span>Mi Perfil</span>
                 </a>
                 <a th:href="@{/pescador/especies}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'especies'} ? 'active active-pescador' : ''">
-                    <span>🐟</span>
+                    <i class="bi bi-water" aria-hidden="true"></i>
                     <span>Pesca</span>
                 </a>
                 <a th:href="@{/pescador/analisis/nuevo}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'analisis-nuevo'} ? 'active active-pescador' : ''">
-                    <span>➕</span>
+                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
                     <span>Nuevo Análisis</span>
                 </a>
                 <a th:href="@{/pescador/historial}" 
                    class="nav-link" 
                    th:classappend="${activeNav == 'historial'} ? 'active active-pescador' : ''">
-                    <span>📋</span>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
                     <span>Historial</span>
+                </a>
+                <a th:href="@{/pescador/chat}" 
+                   class="nav-link" 
+                   th:classappend="${activeNav == 'chat'} ? 'active active-pescador' : ''">
+                    <i class="bi bi-robot" aria-hidden="true"></i>
+                    <span>Asistente IA</span>
                 </a>
             </th:block>
         </nav>
@@ -104,7 +130,7 @@
         <div class="sidebar-footer">
             <form th:action="@{/logout}" method="post">
                 <button type="submit" class="sidebar-logout-btn">
-                    <span>🚪</span>
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                     <span>Cerrar Sesión</span>
                 </button>
             </form>
@@ -112,4 +138,3 @@
     </aside>
 </body>
 </html>
-
